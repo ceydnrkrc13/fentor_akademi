@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="tr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fentör Akademi | LGS Fen Bilimleri Kaynak & Kamp Portalı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        fentor: {
+                            DEFAULT: '#1ABC9C',
+                            dark: '#149B80',
+                            light: '#E8F8F5',
+                            soft: '#F0FDF9',
+                        },
+                        slate: {
+                            850: '#1E293B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            color: #1E293B;
+            background-color: #F8FAFC;
+        }
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        .hero-pattern {
+            background-color: #ffffff;
+            background-image: radial-gradient(#1ABC9C 0.6px, transparent 0.6px), radial-gradient(#1ABC9C 0.6px, #ffffff 0.6px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+            background-opacity: 0.05;
+        }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1ABC9C;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-fentor/20 selection:text-fentor-dark">
+
+    <!-- Bildirim Toast Kutusu (alert yerine) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ÜST MENÜ (NAVBAR) -->
+    <header class="sticky top-0 z-40 glass-nav border-b border-slate-200/80 transition-all">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#anasayfa" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-fentor to-fentor-dark flex items-center justify-center text-white shadow-md shadow-fentor/25 group-hover:scale-105 transition-transform">
+                        <i class="ph-bold ph-atom text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-xl tracking-tight text-slate-850 block leading-none">
+                            Fentör <span class="text-fentor">Akademi</span>
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-500 tracking-wider uppercase mt-0.5 block">LGS Fen Bilimleri</span>
+                    </div>
+                </a>
+
+                <!-- Masaüstü Menü -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
+                    <a href="#anasayfa" class="hover:text-fentor transition-colors py-2">Ana Sayfa</a>
+                    <a href="#hakkimda" class="hover:text-fentor transition-colors py-2">Hakkımda</a>
+                    <a href="#pdf-arsivi" class="hover:text-fentor transition-colors py-2">PDF Arşivi</a>
+                    <a href="#haftalik-program" class="hover:text-fentor transition-colors py-2">Haftalık Program</a>
+                    <a href="#sosyal-kamp" class="hover:text-fentor transition-colors py-2">Sosyal Medya & Kamp</a>
+                </nav>
+
+                <!-- Sağ Aksiyon Butonları -->
+                <div class="flex items-center gap-3">
+                    <button onclick="openAdminModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-850 text-white hover:bg-slate-700 transition-all shadow-sm active:scale-95">
+                        <i class="ph-bold ph-sliders-horizontal text-fentor text-base"></i>
+                        <span class="hidden sm:inline">Yönetim Modu</span>
+                        <span class="sm:hidden">Ekle</span>
+                    </button>
+                    
+                    <!-- Mobil Menü Butonu -->
+                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Menüyü Aç">
+                        <i class="ph-bold ph-list text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobil Açılır Menü -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-6 space-y-1 shadow-lg">
+            <a href="#anasayfa" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl text-base font-semibold text-slate-700 hover:bg-fentor-soft hover:text-fentor">Ana Sayfa</a>
+            <a href="#hakkimda" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl text-base font-semibold text-slate-700 hover:bg-fentor-soft hover:text-fentor">Hakkımda</a>
+            <a href="#pdf-arsivi" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl text-base font-semibold text-slate-700 hover:bg-fentor-soft hover:text-fentor">PDF Arşivi</a>
+            <a href="#haftalik-program" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl text-base font-semibold text-slate-700 hover:bg-fentor-soft hover:text-fentor">Haftalık Program</a>
+            <a href="#sosyal-kamp" onclick="toggleMobileMenu()" class="block px-4 py-3 rounded-xl text-base font-semibold text-slate-700 hover:bg-fentor-soft hover:text-fentor">Sosyal Medya & Kamp</a>
+        </div>
+    </header>
+
+    <!-- HERO BÖLÜMÜ & 2027 LGS SAYACI -->
+    <section id="anasayfa" class="relative overflow-hidden bg-gradient-to-b from-fentor-soft/80 via-white to-slate-50 pt-10 pb-16 lg:pt-16 lg:pb-24 border-b border-slate-200/60">
+        <!-- Dekoratif Arka Plan Daireleri -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-fentor/10 blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 -left-24 w-72 h-72 rounded-full bg-teal-300/10 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                
+                <!-- Sol Kolon: Başlık & Açıklama -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-fentor/30 text-fentor-dark text-xs font-bold shadow-sm mb-6">
+                        <span class="w-2 h-2 rounded-full bg-fentor animate-ping"></span>
+                        <span>2027 LGS Fen Bilimleri Hazırlık Üssü</span>
+                    </div>
+
+                    <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[52px] text-slate-850 leading-[1.15] tracking-tight mb-5">
+                        Fen Bilimlerinde <span class="text-transparent bg-clip-text bg-gradient-to-r from-fentor to-teal-600">Fentör Dokunuşuyla</span> Zirveye Yürü!
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+                        El yazması özet notlar, yıl yıl LGS çıkmış soru analizleri, MEB & MEBİ video çözümleri ve haftalık çalışma programlarıyla Fen Bilimlerini ezberlemeden, mantığıyla öğren.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a href="#pdf-arsivi" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-fentor hover:bg-fentor-dark text-white font-bold text-sm sm:text-base shadow-lg shadow-fentor/30 transition-all hover:-translate-y-0.5">
+                            <i class="ph-bold ph-file-pdf text-xl"></i>
+                            <span>Ücretsiz PDF Arşivine Git</span>
+                        </a>
+                        <a href="#haftalik-program" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-850 border border-slate-200 font-bold text-sm sm:text-base shadow-sm transition-all">
+                            <i class="ph-bold ph-calendar-check text-xl text-fentor"></i>
+                            <span>Haftalık Çalışma Planı</span>
+                        </a>
+                    </div>
+
+                    <!-- Mini İstatistikler -->
+                    <div class="grid grid-cols-3 gap-4 max-w-md mx-auto lg:mx-0 mt-10 pt-8 border-t border-slate-200/80">
+                        <div>
+                            <div class="font-display font-extrabold text-2xl text-slate-850">20/20</div>
+                            <div class="text-xs font-medium text-slate-500">Net Hedefi</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-2xl text-fentor" id="stat-pdf-count">10+</div>
+                            <div class="text-xs font-medium text-slate-500">Güncel PDF Kaynak</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-extrabold text-2xl text-slate-850">%100</div>
+                            <div class="text-xs font-medium text-slate-500">MEB Müfredat Uyumlu</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ Kolon: 2027 LGS Geri Sayım Sayacı Kartı -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl shadow-slate-200/70 border border-slate-100 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-fentor via-teal-400 to-emerald-500"></div>
+                        
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-fentor-light text-fentor-dark flex items-center justify-center">
+                                    <i class="ph-duotone ph-hourglass-high text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h2 class="font-display font-bold text-lg text-slate-850">2027 LGS Geri Sayım</h2>
+                                    <p class="text-xs font-medium text-slate-500">Hedef: 6 Haziran 2027 • 09:30</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200/70 text-[11px] font-bold">
+                                CANLI
+                            </span>
+                        </div>
+
+                        <!-- Sayaç Kutuları -->
+                        <div class="grid grid-cols-4 gap-2.5 sm:gap-3 mb-6">
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 sm:p-4 text-center">
+                                <span id="cd-days" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-850 block tabular-nums">000</span>
+                                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-1 block">Gün</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 sm:p-4 text-center">
+                                <span id="cd-hours" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-850 block tabular-nums">00</span>
+                                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-1 block">Saat</span>
+                            </div>
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 sm:p-4 text-center">
+                                <span id="cd-minutes" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-850 block tabular-nums">00</span>
+                                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mt-1 block">Dakika</span>
+                            </div>
+                            <div class="bg-fentor-soft border border-fentor/30 rounded-2xl p-3 sm:p-4 text-center">
+                                <span id="cd-seconds" class="font-display font-extrabold text-2xl sm:text-3xl text-fentor-dark block tabular-nums">00</span>
+                                <span class="text-[11px] font-bold text-fentor-dark uppercase tracking-wider mt-1 block">Saniye</span>
+                            </div>
+                        </div>
+
+                        <!-- Motivasyon Notu -->
+                        <div class="bg-slate-850 text-white rounded-2xl p-4 flex items-start gap-3.5">
+                            <i class="ph-fill ph-sparkle text-fentor text-xl shrink-0 mt-0.5"></i>
+                            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                <strong class="text-white">"Her gün çözülen 20 nitelikli fen sorusu, sınav sabahı özgüvenine dönüşür."</strong> Bugünkü hedefini tamamladın mı?
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- HAKKIMDA BÖLÜMÜ -->
+    <section id="hakkimda" class="py-16 lg:py-24 bg-white border-b border-slate-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-slate-50 rounded-3xl p-6 sm:p-10 lg:p-12 border border-slate-200/80 shadow-sm">
+                <div class="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                    
+                    <!-- Öğretmen Profil Kartı -->
+                    <div class="lg:col-span-4 flex flex-col items-center text-center">
+                        <div class="relative mb-5">
+                            <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-3xl bg-gradient-to-br from-fentor to-teal-600 p-1.5 shadow-xl shadow-fentor/20 rotate-2 hover:rotate-0 transition-transform">
+                                <div class="w-full h-full rounded-[20px] bg-white flex flex-col items-center justify-center overflow-hidden relative">
+                                    <!-- Özel Vektör İllüstrasyon / Öğretmen Avatarı -->
+                                    <svg class="w-28 h-28 text-fentor" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <circle cx="60" cy="60" r="54" fill="#E8F8F5"/>
+                                        <circle cx="60" cy="45" r="18" fill="#1ABC9C"/>
+                                        <path d="M30 98C30 81.4315 43.4315 68 60 68C76.5685 68 90 81.4315 90 98" fill="#149B80"/>
+                                        <circle cx="88" cy="34" r="12" fill="#ffffff" stroke="#1ABC9C" stroke-width="2.5"/>
+                                        <path d="M84 34L87 37L93 31" stroke="#1ABC9C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1.5 rounded-full bg-slate-850 text-white text-xs font-bold shadow-md">
+                                Fen Bilimleri Öğretmeni
+                            </div>
+                        </div>
+
+                        <h3 class="font-display font-extrabold text-2xl text-slate-850 mt-2">Ceydanur Karaca</h3>
+                        <p class="text-sm font-medium text-fentor-dark mb-4">Fentör Akademi Kurucusu</p>
+                        
+                        <div class="flex flex-wrap justify-center gap-2">
+                            <span class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600">LGS Koçluğu</span>
+                            <span class="px-3 py-1 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600">Yeni Nesil Soru Analizi</span>
+                        </div>
+                    </div>
+
+                    <!-- Tanıtım Metni ve Yaklaşım -->
+                    <div class="lg:col-span-8">
+                        <div class="inline-flex items-center gap-2 text-fentor-dark font-bold text-xs uppercase tracking-wider mb-2">
+                            <i class="ph-bold ph-student text-base"></i>
+                            <span>Fentör Akademi Hikayesi</span>
+                        </div>
+                        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-850 mb-4">
+                            Fen Bilimlerini Korkulan Bir Ders Olmaktan Çıkarıp En Sevdiğin Alana Dönüştürüyoruz
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+                            Merhaba sevgili öğrenciler ve değerli veliler! Ben <strong>Ceydanur Karaca</strong>. LGS sürecinde öğrencilerin en çok zorlandığı noktanın bilgi eksikliğinden ziyade, <em>"uzun paragraflı yeni nesil soruları yorumlama ve deney düzeneklerini okuma"</em> olduğunu gözlemleyerek <strong>Fentör Akademi</strong>'yi kurdum.
+                        </p>
+                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+                            Bu platformda; özenle hazırladığım <strong>el yazması renkli konu özetlerine</strong>, MEB kazanım kavrama ve <strong>MEBİ</strong> sorularının detaylı çözümlerine, yıl yıl ayrılmış <strong>LGS çıkmış sorularına</strong> ve düzenli takip edebileceğiniz <strong>haftalık çalışma programlarına</strong> tek tıkla ücretsiz ulaşabilirsiniz.
+                        </p>
+
+                        <!-- 3 Temel Prensip Kutusu -->
+                        <div class="grid sm:grid-cols-3 gap-4">
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
+                                <div class="w-9 h-9 rounded-xl bg-fentor-light text-fentor-dark flex items-center justify-center mb-3">
+                                    <i class="ph-bold ph-notebook text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-850 mb-1">El Yazması Özetler</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Karmaşık konuları görsel hafıza teknikleriyle sadeleştiren nokta atışı PDF notlar.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
+                                <div class="w-9 h-9 rounded-xl bg-fentor-light text-fentor-dark flex items-center justify-center mb-3">
+                                    <i class="ph-bold ph-check-circle text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-850 mb-1">MEB & MEBİ Çözümleri</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Bakanlığın yayınladığı örnek sorular ve yaprak testlerin mantığını kavratan çözümler.</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200/80">
+                                <div class="w-9 h-9 rounded-xl bg-fentor-light text-fentor-dark flex items-center justify-center mb-3">
+                                    <i class="ph-bold ph-video-camera text-lg"></i>
+                                </div>
+                                <h4 class="font-bold text-sm text-slate-850 mb-1">Online LGS Kampları</h4>
+                                <p class="text-xs text-slate-500 leading-relaxed">Ara tatil ve genel tekrar dönemlerinde birebir etkileşimli yoğun kamp programları.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PDF ARŞİVİ BÖLÜMÜ -->
+    <section id="pdf-arsivi" class="py-16 lg:py-24 bg-slate-50 border-b border-slate-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Bölüm Başlığı & Yeni Kaynak Ekleme Kısayolu -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-fentor-dark font-bold text-xs uppercase tracking-wider mb-2">
+                        <i class="ph-bold ph-folder-open text-base"></i>
+                        <span>Dijital Kütüphane</span>
+                    </span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-850">
+                        LGS Fen Bilimleri PDF Arşivi
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
+                        Ünite özetleri, yıl yıl LGS çıkmış sorular, MEB yaprak testler ve MEBİ çözümlerini filtreleyerek hemen indirebilirsin.
+                    </p>
+                </div>
+
+                <button onclick="openAdminModal('pdf')" class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-fentor-light hover:bg-fentor text-fentor-dark hover:text-white font-bold text-xs sm:text-sm transition-all border border-fentor/20">
+                    <i class="ph-bold ph-plus-circle text-lg"></i>
+                    <span>Arşive Yeni PDF Ekle</span>
+                </button>
+            </div>
+
+            <!-- Arama ve Kategori Filtreleri -->
+            <div class="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-slate-200/80 mb-8 space-y-4">
+                <div class="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
+                    <!-- Kategori Sekmeleri -->
+                    <div id="category-filters" class="flex flex-wrap gap-2">
+                        <button data-cat="Tümü" onclick="filterResources('Tümü')" class="cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-fentor text-white shadow-sm">
+                            Tümü
+                        </button>
+                        <button data-cat="El Yazması Özetler" onclick="filterResources('El Yazması Özetler')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+                            El Yazması Özetler
+                        </button>
+                        <button data-cat="Çıkmış Sorular" onclick="filterResources('Çıkmış Sorular')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+                            Çıkmış Sorular
+                        </button>
+                        <button data-cat="MEB Yaprak Testler" onclick="filterResources('MEB Yaprak Testler')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+                            MEB Yaprak Testler
+                        </button>
+                        <button data-cat="MEBİ Çözümleri" onclick="filterResources('MEBİ Çözümleri')" class="cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70">
+                            MEBİ Çözümleri
+                        </button>
+                    </div>
+
+                    <!-- Arama Çubuğu -->
+                    <div class="relative min-w-[260px] sm:min-w-[300px]">
+                        <i class="ph-bold ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                        <input type="text" id="pdf-search" oninput="renderResources()" placeholder="Ünite, yıl veya konu ara (örn: DNA, 2024)..." 
+                            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-850 placeholder:text-slate-400 focus:outline-none focus:border-fentor focus:bg-white transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <!-- PDF Kartları Grid -->
+            <div id="pdf-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- JavaScript ile dinamik olarak doldurulacak -->
+            </div>
+
+            <!-- Sonuç Bulunamadı Durumu -->
+            <div id="pdf-empty" class="hidden text-center py-14 bg-white rounded-3xl border border-slate-200/80">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                    <i class="ph-duotone ph-file-search text-3xl"></i>
+                </div>
+                <h3 class="font-display font-bold text-lg text-slate-850">Aradığınız kriterde doküman bulunamadı</h3>
+                <p class="text-sm text-slate-500 mt-1 mb-4">Farklı bir anahtar kelime deneyebilir veya tüm kategorileri görüntüleyebilirsiniz.</p>
+                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-fentor text-white text-sm font-bold hover:bg-fentor-dark transition-colors">
+                    Filtreleri Sıfırla
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- HAFTALIK ÇALIŞMA PROGRAMI KÖŞESİ -->
+    <section id="haftalik-program" class="py-16 lg:py-24 bg-white border-b border-slate-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-fentor-dark font-bold text-xs uppercase tracking-wider mb-2">
+                        <i class="ph-bold ph-calendar-blank text-base"></i>
+                        <span>Disiplinli İlerleme</span>
+                    </span>
+                    <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-850">
+                        Haftalık LGS Fen Çalışma Programı
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base mt-2 max-w-2xl">
+                        Konu tekrarı, MEB kazanım testleri ve yeni nesil soru çözümünü dengeleyen örnek haftalık çalışma planımız.
+                    </p>
+                </div>
+
+                <button onclick="openAdminModal('schedule')" class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-850 text-slate-700 hover:text-white font-bold text-xs sm:text-sm transition-all">
+                    <i class="ph-bold ph-pencil-simple text-lg"></i>
+                    <span>Programı Düzenle</span>
+                </button>
+            </div>
+
+            <!-- Günlük Kartlar Grid -->
+            <div id="schedule-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+                <!-- JS ile doldurulacak (7 gün + 1 İpucu Kartı = 8 kart ile tam 4x2 simetrik grid!) -->
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SOSYAL MEDYA & KAMP DUYURU BÖLÜMÜ -->
+    <section id="sosyal-kamp" class="py-16 lg:py-24 bg-gradient-to-b from-slate-50 to-fentor-soft/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="inline-flex items-center gap-1.5 text-fentor-dark font-bold text-xs uppercase tracking-wider mb-2">
+                    <i class="ph-bold ph-broadcast text-base"></i>
+                    <span>Topluluğa Katıl</span>
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-850">
+                    Sosyal Medya Kanalları & Online Kamplar
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base mt-3">
+                    Günlük mini soru çözümleri, kamp duyuruları ve ücretsiz PDF paylaşımlarını kaçırmamak için kanallarımızı takip et.
+                </p>
+            </div>
+
+            <!-- 3 Ana Sosyal Medya Kartı -->
+            <div class="grid md:grid-cols-3 gap-6 mb-10">
+                
+                <!-- Instagram Kartı -->
+                <a href="https://instagram.com/fentorakademi" target="_blank" rel="noopener noreferrer" 
+                   class="group bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-pink-300 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+                                <i class="ph-bold ph-instagram-logo text-3xl"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-pink-50 text-pink-600 text-xs font-bold">@fentorakademi</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-850 mb-2 group-hover:text-pink-600 transition-colors">
+                            Instagram Resmi Hesabı
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                            Her gün 1 yeni nesil soru analizi, pratik kodlamalar, öğrencilerin en çok yanıldığı kavram yanılgıları ve kamp kayıt duyuruları.
+                        </p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 text-sm font-bold text-slate-850 group-hover:text-pink-600">
+                        <span>Profili Ziyaret Et</span>
+                        <i class="ph-bold ph-arrow-up-right text-lg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </a>
+
+                <!-- YouTube Kartı -->
+                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" 
+                   class="group bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-red-300 transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-red-600 text-white flex items-center justify-center shadow-md shadow-red-600/20 group-hover:scale-105 transition-transform">
+                                <i class="ph-bold ph-youtube-logo text-3xl"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold">Video Dersler</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-850 mb-2 group-hover:text-red-600 transition-colors">
+                            YouTube • "LGS'ye Doğru" Serisi
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                            Ünite konu anlatımları, MEB örnek soru çözümleri ve "LGS'ye Doğru" genel tekrar kamp videoları ile konuları eksiksiz tamamla.
+                        </p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 text-sm font-bold text-slate-850 group-hover:text-red-600">
+                        <span>Videoları İzle</span>
+                        <i class="ph-bold ph-arrow-up-right text-lg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </a>
+
+                <!-- Instagram Yayın Kanalı Kartı -->
+                <a href="https://instagram.com/fentorakademi" target="_blank" rel="noopener noreferrer" 
+                   class="group bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-fentor transition-all flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-14 h-14 rounded-2xl bg-fentor text-white flex items-center justify-center shadow-md shadow-fentor/25 group-hover:scale-105 transition-transform">
+                                <i class="ph-bold ph-paper-plane-tilt text-3xl"></i>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-fentor-light text-fentor-dark text-xs font-bold">Yayın Kanalı</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-slate-850 mb-2 group-hover:text-fentor-dark transition-colors">
+                            Fentör Akademi | LGS Fen Üssü
+                        </h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                            Anlık sesli notlar, sınav öncesi son dakika hatırlatmaları ve sadece kanal üyelerine özel paylaşılan sürpriz PDF çalışma kağıtları.
+                        </p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 text-sm font-bold text-slate-850 group-hover:text-fentor-dark">
+                        <span>Kanala Katıl</span>
+                        <i class="ph-bold ph-arrow-up-right text-lg group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                    </div>
+                </a>
+
+            </div>
+
+            <!-- Online Kamp & Özel Ders Banner -->
+            <div class="bg-slate-850 rounded-3xl p-7 sm:p-10 text-white flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xl">
+                <div class="flex items-start sm:items-center gap-5">
+                    <div class="w-14 h-14 rounded-2xl bg-fentor/20 border border-fentor/40 text-fentor flex items-center justify-center shrink-0">
+                        <i class="ph-duotone ph-rocket-launch text-3xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-fentor block mb-1">Yeni Dönem Kayıtları</span>
+                        <h3 class="font-display font-extrabold text-xl sm:text-2xl">
+                            2027 LGS Online Fen Bilimleri Kampı & Birebir Dersler
+                        </h3>
+                        <p class="text-slate-300 text-sm mt-1">
+                            Kontenjanlı online grup kamplarımız ve birebir özel ders programlarımız hakkında bilgi almak için bize ulaşın.
+                        </p>
+                    </div>
+                </div>
+                <a href="https://instagram.com/fentorakademi" target="_blank" rel="noopener noreferrer" 
+                   class="w-full lg:w-auto text-center whitespace-nowrap px-7 py-4 rounded-2xl bg-fentor hover:bg-fentor-dark text-white font-bold text-sm transition-all shadow-lg shadow-fentor/25">
+                    Instagram'dan Bilgi Al
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-fentor text-white flex items-center justify-center">
+                    <i class="ph-bold ph-atom text-lg"></i>
+                </div>
+                <span class="font-display font-bold text-slate-850">Fentör Akademi</span>
+                <span class="text-slate-400 text-sm">• Ceydanur Karaca</span>
+            </div>
+            <p class="text-xs text-slate-500 text-center sm:text-right">
+                © 2026 Fentör Akademi. Tüm eğitim dokümanları öğrencilerin ücretsiz kullanımı için hazırlanmıştır.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- ÖĞRETMEN YÖNETİM MODU MODALI (PDF EKLEME & PROGRAM DÜZENLEME)         -->
+    <!-- ===================================================================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-fadeIn">
+            
+            <!-- Modal Üst Bar -->
+            <div class="px-6 py-5 bg-slate-850 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-fentor/20 text-fentor flex items-center justify-center">
+                        <i class="ph-bold ph-sliders-horizontal text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-lg">Fentör Akademi • Yönetim Paneli</h3>
+                        <p class="text-xs text-slate-400">Değişiklikler tarayıcınıza otomatik kaydedilir.</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
+                    <i class="ph-bold ph-x text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Sekmeler -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-2">
+                <button id="tab-btn-pdf" onclick="switchAdminTab('pdf')" class="px-4 py-2.5 rounded-t-xl font-bold text-sm bg-white text-fentor-dark border-t border-x border-slate-200 -mb-px">
+                    <i class="ph-bold ph-file-plus mr-1.5"></i>Yeni PDF / Kaynak Ekle
+                </button>
+                <button id="tab-btn-schedule" onclick="switchAdminTab('schedule')" class="px-4 py-2.5 rounded-t-xl font-semibold text-sm text-slate-500 hover:text-slate-850">
+                    <i class="ph-bold ph-calendar-edit mr-1.5"></i>Haftalık Programı Düzenle
+                </button>
+            </div>
+
+            <!-- Modal İçerik Alanı -->
+            <div class="p-6 overflow-y-auto space-y-6">
+                
+                <!-- SEKME 1: YENİ PDF EKLEME FORMU -->
+                <form id="admin-pdf-form" onsubmit="handleAddResource(event)" class="space-y-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Kategori *</label>
+                            <select id="res-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-850 focus:outline-none focus:border-fentor">
+                                <option value="El Yazması Özetler">El Yazması Özetler</option>
+                                <option value="Çıkmış Sorular">Çıkmış Sorular</option>
+                                <option value="MEB Yaprak Testler">MEB Yaprak Testler</option>
+                                <option value="MEBİ Çözümleri">MEBİ Çözümleri</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Ünite / Yıl Etiketi *</label>
+                            <input type="text" id="res-tag" required placeholder="Örn: 3. Ünite veya 2026 LGS" 
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-850 focus:outline-none focus:border-fentor">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Doküman Başlığı *</label>
+                        <input type="text" id="res-title" required placeholder="Örn: Basınç Konu Özeti ve Deney Analizi PDF" 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-850 focus:outline-none focus:border-fentor">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Kısa Açıklama</label>
+                        <input type="text" id="res-desc" placeholder="Örn: Katı, sıvı ve gaz basıncı püf noktaları ve çözümlü örnekler." 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-850 focus:outline-none focus:border-fentor">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Google Drive / PDF Linki *</label>
+                        <input type="url" id="res-url" required placeholder="https://drive.google.com/file/d/..." 
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-850 focus:outline-none focus:border-fentor">
+                        <p class="text-[11px] text-slate-500 mt-1">İpucu: Drive linkini yapıştırırken paylaşım ayarının "Bağlantıya sahip olan herkes" olduğundan emin olun.</p>
+                    </div>
+
+                    <div class="pt-2 flex items-center justify-end gap-3">
+                        <button type="button" onclick="closeAdminModal()" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Vazgeç</button>
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-fentor hover:bg-fentor-dark text-white text-sm font-bold shadow-md shadow-fentor/20 transition-all">
+                            Arşive Ekle
+                        </button>
+                    </div>
+                </form>
+
+                <!-- SEKME 2: HAFTALIK PROGRAM DÜZENLEME -->
+                <div id="admin-schedule-panel" class="hidden space-y-4">
+                    <p class="text-xs text-slate-500 bg-fentor-soft border border-fentor/20 p-3 rounded-xl">
+                        Aşağıdaki günlerin konu başlıklarını ve günlük soru/çalışma hedeflerini güncelleyip <strong>Programı Kaydet</strong> butonuna basabilirsiniz.
+                    </p>
+                    <div id="schedule-edit-fields" class="space-y-3">
+                        <!-- JS ile günler doldurulacak -->
+                    </div>
+                    <div class="pt-3 flex items-center justify-between border-t border-slate-200">
+                        <button type="button" onclick="resetDefaultData()" class="text-xs font-semibold text-red-500 hover:underline">
+                            Varsayılan Verilere Sıfırla
+                        </button>
+                        <div class="flex gap-3">
+                            <button type="button" onclick="closeAdminModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Kapat</button>
+                            <button type="button" onclick="saveScheduleChanges()" class="px-6 py-2.5 rounded-xl bg-fentor hover:bg-fentor-dark text-white text-sm font-bold shadow-md">
+                                Programı Kaydet
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT UYGULAMA MANTIĞI -->
+    <script>
+        // =========================================================================
+        // 1. VARSAYILAN VERİLER (İLK AÇILIŞTA YÜKLENECEK ÖRNEK KAYNAKLAR VE PROGRAM)
+        // =========================================================================
+        const DEFAULT_RESOURCES = [
+            {
+                id: 'res-1',
+                category: 'El Yazması Özetler',
+                tag: '1. Ünite',
+                title: 'Mevsimler ve İklim • El Yazması Renkli Konu Özeti',
+                desc: 'Dünya’nın eksen eğikliği, dönme ve dolanma hareketleri, gölge boyu grafikleri ve iklim-hava olayları farkları.',
+                url: 'https://drive.google.com',
+                isCustom: false
+            },
+            {
+                id: 'res-2',
+                category: 'El Yazması Özetler',
+                tag: '2. Ünite',
+                title: 'DNA ve Genetik Kod • Tam Öğrenme Notları',
+                desc: 'Nükleotid, gen, kromozom ilişkisi, DNA eşlenmesi, çaprazlamalar, mutasyon-modifikasyon ve adaptasyon şemaları.',
+                url: 'https://drive.google.com',
+                isCustom: false
+            },
+            {
+                id: 'res-3',
+                category: 'MEBİ Çözümleri',
+                tag: '1. & 2. Ünite',
+                title: 'MEBİ Bireysel Öğrenme Platformu Detaylı Soru Çözümleri',
+                desc: 'MEBİ sistemindeki seçici yeni nesil soruların adım adım mantık yürütme ve taktiklerle açıklamalı PDF çözümü.',
+                url: 'https://drive.google.com',
+                isCustom: false
+            },
+            {
+                id: 'res-4',
+                category: 'MEB Yaprak Testler',
+                tag: 'Kazanım Testleri',
+                title: 'MEB Kazanım Kavrama & Yaprak Testler Çözüm Kitapçığı',
+                desc: 'Tüm ünitelerin MEB yaprak testlerinin püf noktaları ve dikkat edilmesi gereken tuzak soruların analizi.',
+                url: 'https://drive.google.com',
+                isCustom: false
+            },
+            {
+                id: 'res-5',
+                category: 'Çıkmış Sorular',
+                tag: '2026 LGS',
+                title: '2026 LGS Fen Bilimleri Çıkmış Sorular ve Detaylı Analizi',
+                desc: '2026 LGS sorularının ünite dağılımı, soru kökleri analizi ve Fentör Akademi çözüm stratejileri.',
+                url: 'https://drive.google.com',
+                isCustom: false
+            },
+            {
+                id: 'res-6',
+                category: 'Çıkmış Sorular',
+                tag: '2018 - 2025 Arşiv',
+                title: 'Yıl Yıl LGS Fen Bilimleri Çıkmış Sorular (Konulara Göre Tasnifli)',
+                desc: 'Son yılların tüm LGS sorularının ünitelere göre ayrılmış hali; hangi kazanımdan nasıl soru geldiğini keşfet.',
+                url: 'https://drive.google.com',
+                isCustom: false
+            }
+        ];
+
+        const DEFAULT_SCHEDULE = [
+            { day: 'Pazartesi', topic: '1. Ünite: Mevsimler ve İklim', task: 'El yazması özet tekrarı + 25 yeni nesil soru', badge: 'Konu + Soru' },
+            { day: 'Salı', topic: '2. Ünite: DNA ve Genetik Kod', task: 'Çaprazlama pratikleri + 30 soru çözümü', badge: 'Pratik Günü' },
+            { day: 'Çarşamba', topic: 'MEBİ & Örnek Sorular', task: 'MEB yayınlanan örnek soruların analizi (20 soru)', badge: 'MEB Analiz' },
+            { day: 'Perşembe', topic: '3. Ünite: Basınç', task: 'Deney düzenekleri okuma + 25 soru', badge: 'Deney Odaklı' },
+            { day: 'Cuma', topic: '4. Ünite: Madde ve Endüstri', task: 'Periyodik sistem & kimyasal tepkimeler (30 soru)', badge: 'Hız Testi' },
+            { day: 'Cumartesi', topic: 'Genel Fen Denemesi', task: '20 soruluk süreli branş denemesi + yanlış analizi', badge: 'Deneme' },
+            { day: 'Pazar', topic: 'Haftalık Telafi & Dinlenme', task: 'Yanlış defteri tekrarı ve eksik kazanım kapatma', badge: 'Telafi' }
+        ];
+
+        // State Değişkenleri
+        let resources = [];
+        let schedule = [];
+        let activeCategory = 'Tümü';
+
+        // =========================================================================
+        // 2. VERİ YÜKLEME VE LOCALSTORAGE YÖNETİMİ
+        // =========================================================================
+        function loadData() {
+            try {
+                const savedResources = localStorage.getItem('fentor_resources_v1');
+                const savedSchedule = localStorage.getItem('fentor_schedule_v1');
+                
+                resources = savedResources ? JSON.parse(savedResources) : [...DEFAULT_RESOURCES];
+                schedule = savedSchedule ? JSON.parse(savedSchedule) : [...DEFAULT_SCHEDULE];
+            } catch (e) {
+                console.error('Veri yükleme hatası:', e);
+                resources = [...DEFAULT_RESOURCES];
+                schedule = [...DEFAULT_SCHEDULE];
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('fentor_resources_v1', JSON.stringify(resources));
+                localStorage.setItem('fentor_schedule_v1', JSON.stringify(schedule));
+            } catch (e) {
+                showToast('Veriler kaydedilirken bir sorun oluştu.', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 3. 2027 LGS CANLI GERİ SAYIM SAYACI (6 HAZİRAN 2027 - 09:30)
+        // =========================================================================
+        function startCountdown() {
+            // Haziran 2027'nin ilk Pazar günü: 6 Haziran 2027 Saat 09:30
+            const targetDate = new Date('2027-06-06T09:30:00+03:00').getTime();
+
+            function updateTimer() {
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+
+                if (distance <= 0) {
+                    document.getElementById('cd-days').textContent = '000';
+                    document.getElementById('cd-hours').textContent = '00';
+                    document.getElementById('cd-minutes').textContent = '00';
+                    document.getElementById('cd-seconds').textContent = '00';
+                    return;
+                }
+
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                document.getElementById('cd-days').textContent = String(days).padStart(3, '0');
+                document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+            }
+
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        }
+
+        // =========================================================================
+        // 4. PDF ARŞİVİ RENDER VE FİLTRELEME
+        // =========================================================================
+        function getCategoryBadgeStyle(category) {
+            switch (category) {
+                case 'El Yazması Özetler':
+                    return { bg: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: 'ph-pencil-line' };
+                case 'Çıkmış Sorular':
+                    return { bg: 'bg-amber-50 text-amber-700 border-amber-200', icon: 'ph-exam' };
+                case 'MEB Yaprak Testler':
+                    return { bg: 'bg-sky-50 text-sky-700 border-sky-200', icon: 'ph-files' };
+                case 'MEBİ Çözümleri':
+                    return { bg: 'bg-purple-50 text-purple-700 border-purple-200', icon: 'ph-lightbulb' };
+                default:
+                    return { bg: 'bg-fentor-light text-fentor-dark border-fentor/20', icon: 'ph-file-pdf' };
+            }
+        }
+
+        function filterResources(category) {
+            activeCategory = category;
+            
+            // Aktif buton stilini güncelle
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = 'cat-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-fentor text-white shadow-sm';
+                } else {
+                    btn.className = 'cat-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slate-100 text-slate-600 hover:bg-slate-200/70';
+                }
+            });
+
+            renderResources();
+        }
+
+        function resetFilters() {
+            document.getElementById('pdf-search').value = '';
+            filterResources('Tümü');
+        }
+
+        function renderResources() {
+            const grid = document.getElementById('pdf-grid');
+            const emptyState = document.getElementById('pdf-empty');
+            const searchQuery = document.getElementById('pdf-search').value.toLowerCase().trim();
+
+            // İstatistik sayacını güncelle
+            document.getElementById('stat-pdf-count').textContent = `${resources.length}+`;
+
+            const filtered = resources.filter(item => {
+                const matchesCat = activeCategory === 'Tümü' || item.category === activeCategory;
+                const matchesSearch = 
+                    item.title.toLowerCase().includes(searchQuery) ||
+                    item.tag.toLowerCase().includes(searchQuery) ||
+                    item.desc.toLowerCase().includes(searchQuery) ||
+                    item.category.toLowerCase().includes(searchQuery);
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                const style = getCategoryBadgeStyle(item.category);
+                return `
+                    <article class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-lg hover:border-fentor/50 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-4">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-xs font-bold ${style.bg}">
+                                    <i class="ph-bold ${style.icon}"></i>
+                                    ${escapeHTML(item.category)}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-extrabold">
+                                    ${escapeHTML(item.tag)}
+                                </span>
+                            </div>
+
+                            <h3 class="font-display font-bold text-lg text-slate-850 group-hover:text-fentor-dark transition-colors leading-snug mb-2.5">
+                                ${escapeHTML(item.title)}
+                            </h3>
+
+                            <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-6">
+                                ${escapeHTML(item.desc || 'Fentör Akademi LGS Fen Bilimleri çalışma dokümanı.')}
+                            </p>
+                        </div>
+
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                            <a href="${escapeHTML(item.url)}" target="_blank" rel="noopener noreferrer"
+                               class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-fentor-soft hover:bg-fentor text-fentor-dark hover:text-white font-bold text-xs sm:text-sm transition-all">
+                                <i class="ph-bold ph-download-simple text-base"></i>
+                                <span>PDF İndir / Aç</span>
+                            </a>
+                            ${item.isCustom ? `
+                                <button onclick="deleteResource('${item.id}')" title="Kaynağı Sil" 
+                                    class="p-2.5 rounded-xl bg-red-50 hover:bg-red-500 text-red-500 hover:text-white transition-colors">
+                                    <i class="ph-bold ph-trash text-base"></i>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function deleteResource(id) {
+            resources = resources.filter(r => r.id !== id);
+            saveData();
+            renderResources();
+            showToast('Doküman arşivden kaldırıldı.', 'info');
+        }
+
+        // =========================================================================
+        // 5. HAFTALIK ÇALIŞMA PROGRAMI RENDER
+        // =========================================================================
+        function renderSchedule() {
+            const grid = document.getElementById('schedule-grid');
+            
+            const dayCards = schedule.map((item, index) => {
+                const isWeekend = index >= 5;
+                return `
+                    <div class="rounded-3xl p-5 border ${isWeekend ? 'bg-fentor-soft/60 border-fentor/30' : 'bg-slate-50 border-slate-200/80'} hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="font-display font-extrabold text-base text-slate-850">${escapeHTML(item.day)}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isWeekend ? 'bg-fentor text-white' : 'bg-white text-fentor-dark border border-slate-200'}">
+                                    ${escapeHTML(item.badge)}
+                                </span>
+                            </div>
+                            <h4 class="font-bold text-sm text-fentor-dark mb-1.5">${escapeHTML(item.topic)}</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(item.task)}</p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-200/60 flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
+                            <i class="ph-bold ph-check-square text-fentor"></i>
+                            <span>Günlük Hedef Planı</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 8. Kart: Fentör Çalışma İpucu Kartı (Grid'i 4x2 tamamlar)
+            const tipCard = `
+                <div class="rounded-3xl p-5 bg-slate-850 text-white flex flex-col justify-between shadow-md">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-fentor/20 text-fentor flex items-center justify-center mb-3">
+                            <i class="ph-duotone ph-lightbulb-filament text-2xl"></i>
+                        </div>
+                        <h4 class="font-display font-bold text-base mb-2">Ceyda Hoca'nın Altın Kuralı</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            Yanlış yaptığın her sorunun nedenini mutlaka küçük bir deftere not al. LGS'de netleri artıran şey çözdüğün soru sayısı değil, <strong>analiz ettiğin yanlışlardır!</strong>
+                        </p>
+                    </div>
+                    <a href="#pdf-arsivi" class="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-fentor hover:underline">
+                        <span>Özet Notlara Göz At</span>
+                        <i class="ph-bold ph-arrow-right"></i>
+                    </a>
+                </div>
+            `;
+
+            grid.innerHTML = dayCards + tipCard;
+        }
+
+        // =========================================================================
+        // 6. YÖNETİM MODU (MODAL) İŞLEMLERİ
+        // =========================================================================
+        function openAdminModal(defaultTab = 'pdf') {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            switchAdminTab(defaultTab);
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function switchAdminTab(tab) {
+            const pdfForm = document.getElementById('admin-pdf-form');
+            const schedulePanel = document.getElementById('admin-schedule-panel');
+            const btnPdf = document.getElementById('tab-btn-pdf');
+            const btnSchedule = document.getElementById('tab-btn-schedule');
+
+            if (tab === 'pdf') {
+                pdfForm.classList.remove('hidden');
+                schedulePanel.classList.add('hidden');
+                btnPdf.className = 'px-4 py-2.5 rounded-t-xl font-bold text-sm bg-white text-fentor-dark border-t border-x border-slate-200 -mb-px';
+                btnSchedule.className = 'px-4 py-2.5 rounded-t-xl font-semibold text-sm text-slate-500 hover:text-slate-850';
+            } else {
+                pdfForm.classList.add('hidden');
+                schedulePanel.classList.remove('hidden');
+                btnSchedule.className = 'px-4 py-2.5 rounded-t-xl font-bold text-sm bg-white text-fentor-dark border-t border-x border-slate-200 -mb-px';
+                btnPdf.className = 'px-4 py-2.5 rounded-t-xl font-semibold text-sm text-slate-500 hover:text-slate-850';
+                populateScheduleEditor();
+            }
+        }
+
+        function handleAddResource(e) {
+            e.preventDefault();
+            const category = document.getElementById('res-category').value;
+            const tag = document.getElementById('res-tag').value.trim();
+            const title = document.getElementById('res-title').value.trim();
+            const desc = document.getElementById('res-desc').value.trim();
+            const url = document.getElementById('res-url').value.trim();
+
+            if (!title || !url || !tag) return;
+
+            const newResource = {
+                id: 'custom-' + Date.now(),
+                category,
+                tag,
+                title,
+                desc,
+                url,
+                isCustom: true
+            };
+
+            resources.unshift(newResource);
+            saveData();
+            renderResources();
+
+            e.target.reset();
+            closeAdminModal();
+            showToast('Yeni PDF kaynağı başarıyla arşive eklendi!', 'success');
+        }
+
+        function populateScheduleEditor() {
+            const container = document.getElementById('schedule-edit-fields');
+            container.innerHTML = schedule.map((item, idx) => `
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid sm:grid-cols-12 gap-2.5 items-center">
+                    <div class="sm:col-span-3 font-bold text-sm text-slate-850">${escapeHTML(item.day)}</div>
+                    <div class="sm:col-span-4">
+                        <input type="text" id="sched-topic-${idx}" value="${escapeHTML(item.topic)}" placeholder="Konu Başlığı"
+                            class="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-850 focus:outline-none focus:border-fentor">
+                    </div>
+                    <div class="sm:col-span-5">
+                        <input type="text" id="sched-task-${idx}" value="${escapeHTML(item.task)}" placeholder="Günlük Görev"
+                            class="w-full px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-600 focus:outline-none focus:border-fentor">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveScheduleChanges() {
+            schedule = schedule.map((item, idx) => {
+                const topicVal = document.getElementById(`sched-topic-${idx}`).value.trim();
+                const taskVal = document.getElementById(`sched-task-${idx}`).value.trim();
+                return {
+                    ...item,
+                    topic: topicVal || item.topic,
+                    task: taskVal || item.task
+                };
+            });
+
+            saveData();
+            renderSchedule();
+            closeAdminModal();
+            showToast('Haftalık çalışma programı güncellendi!', 'success');
+        }
+
+        function resetDefaultData() {
+            resources = [...DEFAULT_RESOURCES];
+            schedule = [...DEFAULT_SCHEDULE];
+            saveData();
+            renderResources();
+            renderSchedule();
+            closeAdminModal();
+            showToast('Tüm içerikler varsayılan haline döndürüldü.', 'info');
+        }
+
+        // =========================================================================
+        // 7. YARDIMCI FONKSİYONLAR (MOBİL MENÜ, BİLDİRİM TOAST, XSS KORUMASI)
+        // =========================================================================
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const bgClass = type === 'success' ? 'bg-slate-850 border-fentor' : 'bg-slate-850 border-slate-600';
+            const iconClass = type === 'success' ? 'ph-check-circle text-fentor' : 'ph-info text-sky-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl text-white text-sm font-semibold shadow-xl border-l-4 ${bgClass} transition-all transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <i class="ph-fill ${iconClass} text-xl shrink-0"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Modal dışına tıklayınca kapatma
+        document.getElementById('admin-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAdminModal();
+            }
+        });
+
+        // Sayfa Yüklendiğinde Başlat
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            startCountdown();
+            renderResources();
+            renderSchedule();
+        });
+    </script>
+</body>
+</html>
