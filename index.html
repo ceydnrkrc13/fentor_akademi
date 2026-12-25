@@ -103,7 +103,7 @@
 
                 <!-- Sağ Aksiyon Butonları -->
                 <div class="flex items-center gap-3">
-                    <button onclick="openAdminModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-850 text-white hover:bg-slate-700 transition-all shadow-sm active:scale-95">
+                    <button onclick="openAdminModal()" class="admin-only hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-850 text-white hover:bg-slate-700 transition-all shadow-sm active:scale-95">
                         <i class="ph-bold ph-sliders-horizontal text-fentor text-base"></i>
                         <span class="hidden sm:inline">Yönetim Modu</span>
                         <span class="sm:hidden">Ekle</span>
@@ -334,7 +334,7 @@
                     </p>
                 </div>
 
-                <button onclick="openAdminModal('pdf')" class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-fentor-light hover:bg-fentor text-fentor-dark hover:text-white font-bold text-xs sm:text-sm transition-all border border-fentor/20">
+                <button onclick="openAdminModal('pdf')" class="admin-only hidden self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-fentor-light hover:bg-fentor text-fentor-dark hover:text-white font-bold text-xs sm:text-sm transition-all border border-fentor/20">
                     <i class="ph-bold ph-plus-circle text-lg"></i>
                     <span>Arşive Yeni PDF Ekle</span>
                 </button>
@@ -408,7 +408,7 @@
                     </p>
                 </div>
 
-                <button onclick="openAdminModal('schedule')" class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-850 text-slate-700 hover:text-white font-bold text-xs sm:text-sm transition-all">
+                <button onclick="openAdminModal('schedule')" class="admin-only hidden self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-850 text-slate-700 hover:text-white font-bold text-xs sm:text-sm transition-all">
                     <i class="ph-bold ph-pencil-simple text-lg"></i>
                     <span>Programı Düzenle</span>
                 </button>
@@ -568,7 +568,7 @@
                     </div>
                     <div>
                         <h3 class="font-display font-bold text-lg">Fentör Akademi • Yönetim Paneli</h3>
-                        <p class="text-xs text-slate-400">Değişiklikler tarayıcınıza otomatik kaydedilir.</p>
+                        <p class="text-xs text-slate-400">Değişiklikler siteye kaydedilir, herkes görür.</p>
                     </div>
                 </div>
                 <button onclick="closeAdminModal()" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 transition-colors">
@@ -740,26 +740,54 @@
         // =========================================================================
         // 2. VERİ YÜKLEME VE LOCALSTORAGE YÖNETİMİ
         // =========================================================================
-        function loadData() {
+        const API_URL = '/.netlify/functions/data';
+        const IS_ADMIN = new URLSearchParams(location.search).has('yonetim');
+
+        async function loadData() {
+            resources = [...DEFAULT_RESOURCES];
+            schedule = [...DEFAULT_SCHEDULE];
             try {
-                const savedResources = localStorage.getItem('fentor_resources_v1');
-                const savedSchedule = localStorage.getItem('fentor_schedule_v1');
-                
-                resources = savedResources ? JSON.parse(savedResources) : [...DEFAULT_RESOURCES];
-                schedule = savedSchedule ? JSON.parse(savedSchedule) : [...DEFAULT_SCHEDULE];
+                const res = await fetch(API_URL, { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && Array.isArray(data.resources)) resources = data.resources;
+                    if (data && Array.isArray(data.schedule)) schedule = data.schedule;
+                }
             } catch (e) {
                 console.error('Veri yükleme hatası:', e);
-                resources = [...DEFAULT_RESOURCES];
-                schedule = [...DEFAULT_SCHEDULE];
             }
         }
 
-        function saveData() {
+        function getAdminPassword(forceAsk) {
+            let pw = sessionStorage.getItem('fentor_admin_pw');
+            if (!pw || forceAsk) {
+                pw = prompt('Yönetim şifresi:');
+                if (!pw) return null;
+                sessionStorage.setItem('fentor_admin_pw', pw);
+            }
+            return pw;
+        }
+
+        async function saveData(retry = true) {
+            const pw = getAdminPassword(false);
+            if (!pw) { showToast('Şifre girilmedi, kaydedilmedi.', 'error'); return false; }
             try {
-                localStorage.setItem('fentor_resources_v1', JSON.stringify(resources));
-                localStorage.setItem('fentor_schedule_v1', JSON.stringify(schedule));
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': pw },
+                    body: JSON.stringify({ resources, schedule })
+                });
+                if (res.status === 401) {
+                    sessionStorage.removeItem('fentor_admin_pw');
+                    showToast('Şifre yanlış, tekrar dene.', 'error');
+                    if (retry && getAdminPassword(true)) return saveData(false);
+                    return false;
+                }
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return true;
             } catch (e) {
                 showToast('Veriler kaydedilirken bir sorun oluştu.', 'error');
+                return false;
             }
         }
 
@@ -890,7 +918,7 @@
                                 <i class="ph-bold ph-download-simple text-base"></i>
                                 <span>PDF İndir / Aç</span>
                             </a>
-                            ${item.isCustom ? `
+                            ${IS_ADMIN ? `
                                 <button onclick="deleteResource('${item.id}')" title="Kaynağı Sil" 
                                     class="p-2.5 rounded-xl bg-red-50 hover:bg-red-500 text-red-500 hover:text-white transition-colors">
                                     <i class="ph-bold ph-trash text-base"></i>
@@ -902,9 +930,10 @@
             }).join('');
         }
 
-        function deleteResource(id) {
+        async function deleteResource(id) {
+            if (!confirm('Bu kaynak silinsin mi?')) return;
             resources = resources.filter(r => r.id !== id);
-            saveData();
+            if (!(await saveData())) return;
             renderResources();
             showToast('Doküman arşivden kaldırıldı.', 'info');
         }
@@ -995,7 +1024,7 @@
             }
         }
 
-        function handleAddResource(e) {
+        async function handleAddResource(e) {
             e.preventDefault();
             const category = document.getElementById('res-category').value;
             const tag = document.getElementById('res-tag').value.trim();
@@ -1016,7 +1045,7 @@
             };
 
             resources.unshift(newResource);
-            saveData();
+            if (!(await saveData())) { resources.shift(); return; }
             renderResources();
 
             e.target.reset();
@@ -1041,7 +1070,7 @@
             `).join('');
         }
 
-        function saveScheduleChanges() {
+        async function saveScheduleChanges() {
             schedule = schedule.map((item, idx) => {
                 const topicVal = document.getElementById(`sched-topic-${idx}`).value.trim();
                 const taskVal = document.getElementById(`sched-task-${idx}`).value.trim();
@@ -1052,16 +1081,17 @@
                 };
             });
 
-            saveData();
+            if (!(await saveData())) return;
             renderSchedule();
             closeAdminModal();
             showToast('Haftalık çalışma programı güncellendi!', 'success');
         }
 
-        function resetDefaultData() {
+        async function resetDefaultData() {
+            if (!confirm('Tüm içerikler varsayılana dönsün mü?')) return;
             resources = [...DEFAULT_RESOURCES];
             schedule = [...DEFAULT_SCHEDULE];
-            saveData();
+            if (!(await saveData())) return;
             renderResources();
             renderSchedule();
             closeAdminModal();
@@ -1119,9 +1149,12 @@
         });
 
         // Sayfa Yüklendiğinde Başlat
-        window.addEventListener('DOMContentLoaded', () => {
-            loadData();
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (IS_ADMIN) document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('hidden'));
             startCountdown();
+            renderResources();
+            renderSchedule();
+            await loadData();
             renderResources();
             renderSchedule();
         });
